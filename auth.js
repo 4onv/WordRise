@@ -1,6 +1,11 @@
-// GitHub Pages serves the game. Supabase Auth exchanges a one-time email code on this page.
+// Email opens the configured Site URL. Only a browser with the matching PKCE verifier can redeem the link.
+const query=new URLSearchParams(location.search)
+const authCode=query.get('code')
+const authFailed=query.has('error')||new URLSearchParams(location.hash.slice(1)).has('error')
+const callback=Boolean(authCode||authFailed)
 const online=Boolean(wordRiseConfig.url&&wordRiseConfig.publishableKey&&
- (!wordRiseConfig.previewOnly||new URLSearchParams(location.search).get("preview")==="1"))
+ (!wordRiseConfig.previewOnly||query.get('preview')==='1'||callback))
+if(callback)history.replaceState(null,'',location.pathname+(wordRiseConfig.previewOnly?'?preview=1':''))
 let client
 async function connect(){
  if(!client){
@@ -13,7 +18,7 @@ async function connect(){
    })
   }
   client=window.supabase.createClient(wordRiseConfig.url,wordRiseConfig.publishableKey,{
-   auth:{storageKey:'wordrise-auth-v1',detectSessionInUrl:false}
+   auth:{flowType:'pkce',storageKey:'wordrise-auth-v1',detectSessionInUrl:false}
   })
  }
  return client
@@ -46,29 +51,38 @@ async function requestDay(number,payload){
  if(![data.alias,...data.rows.map(r=>r.alias)].every(x=>x===undefined||/^[A-Za-z]+-[a-f0-9]{6}$/.test(x)))throw Error('Invalid scoreboard response.')
  return data
 }
-function login(email=''){
- const verify=Boolean(email)
- show(verify?'Check your inbox':'Sign in',
-  '<p>'+(verify?'Enter the one-time code we sent to <strong id="emailLabel"></strong>.':'Save daily wins across devices. Your email stays off the leaderboard.')+'</p>'+
-  '<form id="authForm"><label for="entry">'+(verify?'Email code':'Email address')+'</label><input required id="entry" '+
-  (verify?'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10"':'type="email" autocomplete="email" placeholder="you@example.com"')+
-  '><button class="key primary big" id="submitAuth">'+(verify?'Verify code':'Email me a code')+'</button></form>'+
-  '<div role="status" id="status"></div><button class="plain" id="back">'+(verify?'Use another email':'Back to game')+'</button>')
- if(verify)$('emailLabel').textContent=email
- $('back').onclick=()=>verify?login():modal.close()
+async function finishLogin(){
+ if(!authCode||authFailed)return false
+ try{
+  const sb=await connect()
+  const {data,error}=await sb.auth.exchangeCodeForSession(authCode)
+  return Boolean(!error&&data.session)
+ }catch{return false}
+}
+function login(message=''){
+ show('Sign in','<p>Open a one-time link in this browser to sync daily wins. Your email stays off the board.</p>'+
+  (wordRiseConfig.previewOnly?'<small>Private test · Only the project owner can sign in.</small>':'')+
+  '<form id="authForm"><label for="entry">Email address</label><input required id="entry" type="email" autocomplete="email" placeholder="you@example.com">'+
+  '<button class="key primary big" id="submitAuth">Email me a link</button></form>'+
+  '<div role="status" id="status"></div><button class="plain" id="back">Back to game</button>')
+ $('status').textContent=message
+ $('back').onclick=()=>modal.close()
  $('entry').focus()
  $('authForm').onsubmit=async e=>{
   e.preventDefault()
   const input=$('entry').value.trim(),submit=$('submitAuth'),msg=$('status')
-  submit.disabled=true;msg.textContent=verify?'Checking…':'Sending…'
+  submit.disabled=true;msg.textContent='Sending…'
   try{
    const sb=await connect()
-   const {error}=verify?await sb.auth.verifyOtp({email,token:input,type:'email'}):await sb.auth.signInWithOtp({email:input})
-   if(error)throw Error(error.status===429?'Too many requests. Wait and try again.':verify?'That code is invalid or expired. Check your inbox and try again.':'Could not send a code. For private testing, use an invited address.')
-   if(verify){
-    sessionStorage.setItem('wordrise-entered','1')
-    location.reload()
-   }else if(submit.isConnected&&modal.open)login(input)
+   const {error}=await sb.auth.signInWithOtp({email:input})
+   if(error)throw Error(error.status===429?'Email limit reached. Wait and try again.':'Could not send the link. Check the invited address and try again.')
+   if(!submit.isConnected||!modal.open)return
+   show('Check your inbox','<p>Open the newest sign-in link sent to <strong id="emailLabel"></strong> on this device in this browser.</p>'+
+    '<p>Look in spam if you don’t see it. The link works once.</p><button class="key primary big" id="back">Back to game</button>'+
+    '<button class="plain" id="another">Use another email</button>')
+   $('emailLabel').textContent=input
+   $('back').onclick=()=>modal.close()
+   $('another').onclick=()=>login()
   }catch(err){
    msg.textContent=err.name==='Error'?err.message:'Check your connection and try again.'
    submit.disabled=false

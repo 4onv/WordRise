@@ -10,14 +10,9 @@ Use a dedicated Supabase project. Run setup.sql in its SQL editor. The generated
 insert into wordrise_private.testers(email) values ('tester@example.com') on conflict do nothing;
 ```
 
-In Supabase Auth set the site URL to the GitHub Pages game URL and enable email login. The Magic Link template must include the one-time code token. Use the same code for the confirmation template if enabled. For example, use this email body.
+In Supabase Auth set the site URL to the GitHub Pages game URL and enable email login. Keep the default confirmation and sign-in link templates. The browser requests a one-time link with PKCE. Open the newest link on the same device in the same browser, with site storage enabled. The game removes the temporary code from the URL, exchanges it for a session and opens the private board.
 
-```html
-<p>Your WordRise sign-in code is <strong>{{ .Token }}</strong>.</p>
-<p>If you didn't request a code, ignore this email.</p>
-```
-
-Use project team addresses while testing with the default sender. See [Supabase email OTP](https://supabase.com/docs/guides/auth/auth-email-passwordless) and [email delivery](https://supabase.com/docs/guides/auth/auth-smtp). Before allowing other addresses configure a production SMTP sender, rate limits and abuse protections.
+Use project team addresses while testing with the default sender. See [Supabase email sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless) and [email delivery](https://supabase.com/docs/guides/auth/auth-smtp). Before allowing other addresses configure a production SMTP sender, rate limits and abuse protections.
 
 Only put the project URL and publishable key in config.js. Never publish a service-role key, management token, database password or tester address. With previewOnly enabled, open the game with ?preview=1 for sign-in. The database independently enforces the allowlist. The URL flag is for showing the controls. For an approved public launch, set open_play to true in wordrise_private.settings and set previewOnly to false.
 

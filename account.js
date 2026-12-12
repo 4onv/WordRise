@@ -22,8 +22,7 @@ function applyAccount(data){
  badge()
 }
 async function boot(){
- let resume=false
- try{resume=sessionStorage.getItem('wordrise-entered')==='1';sessionStorage.removeItem('wordrise-entered')}catch{}
+ const resume=online&&callback&&await finishLogin()
  const guest=read('d'+day,null),welcomed=read('welcomed',false)
  if(!online){$('ranks').classList.add('gone');$('account').textContent='My streak'}
  else try{applyAccount(await requestDay(day))}catch(e){failure(e)}
@@ -34,6 +33,7 @@ async function boot(){
  start()
  if(account?.alias&&finished()&&!account.score)syncScore()
  if(resume)leaderboard()
+ else if(online&&callback)login('Link expired or opened in another browser. Request a new link here.')
  else if(!read('welcomed',false)&&!state.moves&&!account?.days?.length)welcome()
 }
 async function refreshAccount(payload){

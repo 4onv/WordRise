@@ -17,6 +17,9 @@ create table if not exists wordrise_private.daily (
  primary key(player,day)
 );
 create index if not exists day_ranks on wordrise_private.daily(day,listed,moves,hints);
+alter table wordrise_private.settings enable row level security;
+alter table wordrise_private.testers enable row level security;
+alter table wordrise_private.puzzles enable row level security;
 alter table wordrise_private.daily enable row level security;
 revoke all on all tables in schema wordrise_private from anon, authenticated, public;
 
