@@ -200,7 +200,11 @@ function play(j){
   document.querySelector('.signal i').animate([{transform:'translateY(5px)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:350})
   document.querySelector('.active .word')?.animate([{filter:'brightness(1.55)'},{filter:'none'}],{duration:340})
  }
- if(finished())setTimeout(()=>{if(finished()&&!modal.open)results()},600)
+ if(finished()){
+  const ride=state
+  if(!training)celebrate()
+  setTimeout(()=>{if(ride===state&&finished()&&!modal.open)results()},training||still.matches?450:1530)
+ }
  else if(keyboard)(current()===3?training?document.querySelector('.plaque.clued'):$('undo'):document.querySelector('.active .tile'))?.focus({preventScroll:true})
 }
 function hint(){
@@ -326,7 +330,14 @@ $('ranks').onclick=leaderboard
 function results(){
  if(training)return graduation()
  const best=shortest(paths)
- show(state.moves===best?'Perfect route!':'Story complete!', '<p>'+label()+' · '+state.moves+' moves · '+state.hints+' hints</p>'+board.targets.map(t=>'<div class="answerline">'+state.routes[t].join(' → ')+'</div>').join('')+'<p>'+board.story.split('~').map((s,i)=>s+'<strong>'+(board.targets[i]??'').toLowerCase()+'</strong>').join('')+'</p><p>Fewest possible moves · '+best+'</p><button class="key primary" id="copy">Share score</button><button class="key" id="more">More puzzles</button><small id="copied"></small><button id="replay">Replay in practice</button>')
+ const score=scoreData(best)
+ const streak=practice?'':('<div class="run">'+score.streak+' day streak</div>'+countdown())
+ show(score.title+'!', '<div class="resultHead">'+score.name+' · '+score.moves+' moves · '+score.hints+' hints</div>'+
+ '<div class="resultScene">'+friends()+'</div>'+streak+
+ '<details id="routes"><summary>My routes · '+best+' moves possible</summary><p>'+board.story.split('~').map((s,i)=>s+'<strong>'+(board.targets[i]??'').toLowerCase()+'</strong>').join('')+'</p>'+board.targets.map(t=>'<div class="answerline">'+state.routes[t].join(' → ')+'</div>').join('')+'</details>'+
+ '<div class="split"><button class="key primary" id="card">Share card</button><button class="key" id="copy">Copy score</button></div><small id="copied" role="status"></small><button class="key big" id="more">More puzzles</button><button id="replay">Replay in practice</button>')
+ drawFriends()
+ $('card').onclick=()=>shareCard(score)
  $('replay').onclick=()=>{
    // Keep the daily result intact even if the player replays it.
    const replay=!practice||key.startsWith('replay')
@@ -335,12 +346,12 @@ function results(){
  }
  $('more').onclick=$('puzzles').onclick
  if(!practice&&online){
-  $('copy').insertAdjacentHTML('beforebegin','<button class="key wide primary" id="place"><i>'+icon('cup')+'</i>Daily leaderboard</button>')
+  $('more').insertAdjacentHTML('beforebegin','<button class="key wide primary" id="place"><i>'+icon('cup')+'</i>Daily leaderboard</button>')
   $('place').onclick=leaderboard
   $('copy').classList.remove('primary')
  }
  $('copy').onclick=async()=>{
-  const txt='WordRise · '+label()+'\n🛗 🟩 🟩 🟩\n'+state.moves+' moves · '+best+' optimal · '+state.hints+' hints'+(location.protocol==='https:'?'\n'+location.origin+location.pathname:'')
+  const txt=scoreText(score)
   try{await navigator.clipboard.writeText(txt);$('copied').textContent='Score copied!'}catch{$('copied').textContent=txt}
  }
 }
@@ -354,5 +365,5 @@ function midnight(){
  if(online)refreshAccount()
 }
 document.addEventListener('visibilitychange',midnight)
-setInterval(midnight,15000)
+setInterval(midnight,1000)
 boot()

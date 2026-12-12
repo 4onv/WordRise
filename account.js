@@ -72,7 +72,7 @@ function profile(){
  const days=signed?account.days:Object.keys(read('wins',{})).map(Number).filter(n=>n>0&&n<=day).sort((a,b)=>a-b)
  const [wins,current,best]=stats(days)
  show('My streak','<div class="counts"><span><strong>'+wins+'</strong>Solved</span><span><strong>'+current+'</strong>Streak</span><span><strong>'+best+'</strong>Best streak</span></div>'+
- '<p>Finish all three blanks by local midnight. Missing a day resets your streak.</p>'+
+ countdown()+'<p>Finish all three blanks by local midnight. Missing a day resets your streak.</p>'+
  (signed?'<strong>'+signed+'</strong><p>Daily wins sync across devices. Unfinished games and practice stay in this browser.</p>':
  !online?'<p>Saved in this browser on this device. Practice and tutorial games don’t count.</p>':
  '<p>Guest progress is saved in this browser. Clearing site data erases it.</p>'+signIn+'<small>Bring today’s puzzle with you and sync future wins. Earlier guest streaks stay here.</small>')+

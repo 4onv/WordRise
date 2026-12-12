@@ -146,9 +146,58 @@ function dailyNumber(d=new Date()){
   return Math.max(1,1+Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,11))/86400000))
 }
 
-// Four openings, four middles and three endings per family. Preserve the
-// original launch prompts. Cycling the three fragments on different periods
-// changes the clue text on subsequent visits without a remote text service.
+// Extended daily library. Each bracket supplies interchangeable parts of a written clue.
+// Keep the original two launch weeks in order so existing daily saves remain valid.
+const additions = [
+ ["ALL THEY POETS SEVEN","STALLS VALLEY ALLOYS","[Market/Food/Craft] ~ fill the [wide/green] ~ where [two/three] ~ are made.","HEY THE POET PETS POTS EVEN SEEN TALL STALL ALLY ALLOY ALLEY"],
+ ["ATE LEARN CAMP SEAT","CRATES PLATES CREATE","We [stack/pile] ~ and [paper/tin] ~ to ~ a [fort/castle/tower].","LEAN EARN AMP CAM EAT SAT RATE CRATE LATE PLATE"],
+ ["AGE SPORT TOWN COAST","ORANGE RANGES STAGES","The [sky/sun] turns ~ over [two/three/five] mountain ~ and [both/all] festival ~.","SPOT PORT TOW OWN COAT CAST RAGE RANGE SAGE STAGE"],
+ ["WIT SHORE CARE SPORT","WRITER WRITES SWITCH","The [mystery/travel] ~ ~ about a [light/secret] ~ that [sings/glows/hums].","SHOE SORE CAR ARE PORT SPOT WRIT WRITE WITH WITCH"],
+ ["ACE LEARN TOWN WINGS","GLANCE TRANCE TRACES","One [quick/sideways] ~ puts me in a ~ as [Dad/Mum] ~ the [map/route/maze].","LEAN EARN OWN TOW WING WIGS WINS RACE TRACE LACE LANCE"],
+ ["ARE CHAT CARDS LIVED","SHARED CARVED SCARED","We ~ a [tent/cabin/room], ~ a [pumpkin/mask] and ~ the [dog/cat].","HAT CAT CARS CARD LIED LIVE CARE CARED SCARE HARE SHARE"],
+ ["ORE FACTS CARTS CARDS","SCORED FORCED STORES","[Mia/Sam] ~ twice and ~ [two/three] sports ~ to [restock/reorder/sell out].","FATS ACTS FACT CART ARTS CARS CARD CORE SCORE FORE FORCE SORE STORE"],
+ ["LIE BINDS ALONE SKIN","ALIENS LINENS LINKED","[Two/Three/Four] ~ in [blue/green] ~ ~ [arms/hands] and took off.","BIND BIDS BINS ALOE LONE SKI KIN SIN LIES LINES LIEN ALIEN LIED LINED"],
+ ["ALE BLOGS CART BEARS","SCALES CABLES TABLES","The [lab/shop] has [two/four] ~ with [long/red/blue] ~ on wooden ~.","BLOG LOGS ART CAR BEAR EARS SALE SCALE ABLE CABLE ALES TALES"],
+ ["DIN HUGE YEAR RANTS","DINERS DINNER DRYING","[Two/Three] ~ [finished/loved] ~ while I was ~ the [plates/cups/pans].","HUG HUE YEA EAR RANT ANTS RATS DINE DINER DING DYING"],
+ ["EAT HOURS FACTS SWING","SWEATS FEASTS CHEATS","[Mia/Ava/Leah] ~ when she [runs/trains], ~ after [practice/school], and ~ at [cards/chess].","HOUR OURS ACTS FACT FATS WING SING EAST FEAST EATS SEATS HEAT CHEAT"],
+ ["RED BEARS GRAIN SEAT","AGREED TREADS BREADS","We ~ to [check/inspect] the tire ~ before [loading/packing] [three/four/five] ~.","BEAR EARS BARS GRIN RAIN SEA EAT SET REDS READS BRED BREAD REED GREED"],
+ ["ALE HITS SWING CAMPS","STAPLE WHALES SCALES","[Krill/Squid/Fish] are a ~ for some ~, whose [skin/hide] [lacks/has no] ~.","HIS ITS HIT WING SING CAMS CAMP AMPS TALE STALE HALE WHALE ALES SALES"],
+ ["BAD BORNE COAST HEARD","ABOARD BEARDS BRANDS","[All/Both] the men ~ had [long/white/grey] ~ and wore [rival/matching] ~.","BORN BONE BORE COAT CAST HEAD HERD BEAD BEADS BARD BOARD BAND BANDS"],
+ ["TEA SKIN WEARS SPORT","TWEAKS TEASER STEAKS","[Mia/Lee] ~ the [film/show] ~ to feature [burnt/searing/flying] ~.","SIN KIN EARS WARS WEAR PORT SPOT TEAK TWEAK TEAS TEASE STEAK"],
+ ["SEA CHAMP CART SPORT","STEAMS STREAM SHEARS","[Tea/Soup/Rice] ~ by the ~ where [Dad/Gran] lost the [garden/kitchen] ~.","CAMP CHAP CAT CAR PORT SPOT SHEA SHEAR SEAM STEAM"],
+ ["PAN SEAT LINKS SAID","PAINTS PLAINS PANELS","[Mia/Jo] ~ [green/gold] ~ across [two/five/six] wooden ~.","SEA EAT SAT LINK INKS SAD AID PANT PANTS PANS PLANS PANE PANEL"],
+ ["EAR PLUSH YEARS WAYS","YEARLY SPEARS SHEARS","[My/Our/Her] ~ task is to [trim/cut] [asparagus/bamboo] ~ with ~.","PLUS PUSH LUSH YEAR EARS WAY WAS HEAR HEARS EARL EARLY PEAR SPEAR"],
+ ["CAR HOURS LIED CARTS","CARERS CHAIRS SCARCE","[Two/Three/Four] ~ [found/said] that [empty/spare] ~ were ~.","HOUR OURS LID LED CATS ARTS CART CARS CARES SCAR SCARE CHAR CHAIR"],
+ ["PIE PANTS LIST SPORT","PIPERS SPIRES SPINES","[Two/Four/Six] ~ [played/stood] under the ~, sending chills down [our/their] ~.","ANTS PATS PANT LIT SPOT PORT PIPE PIPES PINE PINES PIES SPIES"],
+ ["RID LEAST SPORT BLOGS","BRIDES RIDERS RAPIDS","[Two/Both/Three] ~ and [three/five] horse ~ [crossed/braved] the ~.","LAST LEST PORT SPOT SORT LOGS BLOG RIDE RIDES RIDER RAID RAPID"],
+ ["HAT HEART DICE SEAT","HEATED CHEATS CHARTS","The [debate/argument] got ~ when [two/three/five] ~ [swapped/changed] the ~.","HART HEAT ICE DIE SAT EAT HATE HATED CHEAT CHART"],
+ ["ORE FACTS CARTS LIST","SCORES STORES FORCES","[Low/Poor/New] ~ put [two/three] ~ under pressure from [market/outside] ~.","FATS ACTS FACT CART ARTS CARS LIT CORE CORES FORE FORCE SORE STORE"],
+ ["RED BEAST SEAT HITS","THREAD TREADS BREEDS","[Red/Blue/Gold] ~ [caught/snagged] on tire ~ at a show for [rare/small] dog ~.","BEAT EAST BEST SET SAT SEA HIS HIT ITS REDS READS BRED BREED READ TREAD"],
+ ["PIN SEAT POETS LINKS","POINTS PLAINS SPINES","[My/Our/Her] guide ~ [past/beyond] the [dry/open] ~ at cacti with long ~.","EAT SET SEA POTS POET PETS LINK INKS PINS PINES PAIN PAINS PINT POINT"],
+ ["BAD BORNE COAST SPORT","BRANDS BREADS BOARDS","[Two/Three/Four] ~ of [fresh/rye] ~ sit on [oak/pine] cutting ~.","BORN BORE BONE COAT CAST SPOT PORT BEAD BEADS BAND BANDS BARD BOARD"],
+ ["BAR BINDS POET CARDS","BARONS BEARDS BOARDS","[Two/Three/Four] ~ with [grey/long] ~ sat on [rival/local] school ~.","BIND BIDS BINS POT PET CARS CARD BARS BEARS BARN BARON BARD BOARD"],
+ ["TIE MART GRAIN BLOGS","TIGERS TIMERS TIMBER","[Two/Three/Four] ~ [watched/sniffed] the ~ on a [heap/stack] of ~.","ART MAT GAIN RAIN BLOG LOGS TIME TIMER TIER TIGER"],
+ ["TEA LAMPS TIMES SPORT","STEAMS STEALS STREAM","[Rice/Soup/Tea] ~ as a [fox/crow] ~ my [lunch/snack] by the ~.","LAMP AMPS LAPS TIES TIME PORT SPOT TEAS TEAMS TEAL STEAL TEAM STEAM"],
+ ["RAN GRAIN SEAT HATS","TRAINS RANGES GRANTS","[Two/Four/Six] ~ cross [both/three/five] mountain ~ thanks to [new/local] ~.","GRAN RAIN EAT SAT SEA HAS HAT RAINS RANG RANGE GRANT"],
+ ["PAN SEAT LEAST TONES","PANELS PLANTS PLANET","[Solar/Glass] ~ [protect/shield] the ~ on a [red/distant/tiny] ~.","SAT SEA EAT EAST TONE TONS ONES PANE PANEL PANT PLANT PANS PLANS"],
+ ["ACE PLAYS SPORT TEND","SPACED PLACED TRACES","I ~ the [pots/cups] evenly and ~ [tiny/faint] ~ of [ink/paint/dye] inside.","LAYS PLAY PAYS PORT SPOT SORT TEN END PACE SPACE ACES RACES LACE PLACE"],
+ ["EAR PANTS BOWLS CARDS","LEARNS BEARDS SPEARS","[Mia/Leo/Sam] ~ to [draw/sketch] [long/curly] ~ and pointed ~.","PANT PATS ANTS OWLS BOWS BOWL CARS CARD EARS BEARS EARN LEARN PEAR SPEAR"],
+ ["ARE CHAT LIST HEARD","CARERS SHARED SCARED","[Two/Three/Four] ~ ~ a [taxi/tent] and ~ [me/us/them] with a ghost story.","HAT CAT LIT HEAD HEAR CARE CARES SCARE HARE SHARE"],
+ ["TEN TENDS SEAT SHORE","TRENDS TENTHS TENSER","[Market/Sales/Price] ~ shift by [two/five] ~ as the [room/crowd] grows ~.","TEND ENDS TENS SAT EAT SHOE SORE TENSE TENT TENTS TENDS"],
+ ["CAT SPORT HOURS POETS","CHEATS CHARTS COASTS","[Two/Three/Four] ~ [copied/stole] ~ of [both/distant/rugged] ~.","PORT SPOT HOUR OURS PETS POTS POET CAST CASTS CATS CHATS CART CHART"],
+ ["CAR HITS CHAMP SAID","CHARMS CHAIRS CHARTS","[Gold/Silver] ~ [hung/dangled] from [two/three/five] ~ beside the wall ~.","ITS HIT HIS CHAP CAMP AID SAD CHAR CHARM CARS CHARS CART CHART"],
+ ["LIE SKIN HEARD SAND","ALIENS LINKED LINERS","[Two/Four/Six] ~ ~ [our/the] [ocean/luxury] ~ with a rope.","SKI SIN HEAD HERD HEAR AND SAD LINE LINER LIEN ALIEN LIKE LIKED"],
+ ["BED RANTS LEAST SPORT","BLENDS BREADS BREEDS","[Dad/Gran/Mum] ~ [two/three] flours for ~ and ~ [hens/ducks] out back.","RANT RATS ANTS LEST EAST LAST SPOT PORT BEDS BEADS BEND BLEND BRED BREED"],
+ ["PIE SKIN LIST SCORE","SPINES SPIKES SPICES","[Long/Sharp] ~ and ~ [guard/protect] a [stash/box/bag] of ~.","SKI SIN KIN LIT CORE SORE PINE PINES PIKE SPIKE PIES SPIES"],
+ ["EVE DRAWN PLANT SCORE","CLEVER LEVERS EVENTS","[One/A] ~ [pull/lift] of [two/three/five] ~ set off a chain of ~.","DAWN DRAW PANT PLAN CORE SORE EVER LEVER EVEN EVENT"],
+ ["CUE YEAR SEVEN CARDS","CURSES CURVES CURVED","[My/Our/Her] driver ~ as the [road/trail] ~ past a ~ [wall/fence].","YEA EVEN SEEN CARD CARS CURE CURSE CURVE"],
+ ["PAT SPORT EVERY LINKS","PASTES PASTEL PARTLY","[Mia/Leo] ~ a ~ [sun/moon] on a [blue/pink], ~ [torn/faded] page.","PORT SPOT VERY EVER LINK INKS PAST PASTE PART PARTY"],
+ ["SIN SIGN TOWNS HEART","STINGS SEWING STRING","[My/Her/His] thumb ~ after a [long/short] day of ~ [gold/red] ~ onto hats.","SIN TOWN TONS OWNS HEAR HART HEAT SING SINGS SWING STING"],
+ ["RAD POET TABLE HEARS","BREADS ABROAD THREAD","[Mum/Dad/Gran] sent ~ ~ [wrapped/tied] with [red/gold] ~.","POT PET TALE ABLE HEAR HERS EARS READ BREAD ROAD BROAD TREAD"],
+ ["CAN LEAST POET CARDS","CANOED CLEANS CANOES","[Sam/Ava] ~ [here/home] and now ~ [two/three/five] ~ a day.","LAST EAST PET POT CARD CARS CANE CANOE CLAN CLEAN"],
+ ["ALE BRING CART SEAT","TABLET CABLES TABLES","[My/Our/Her] ~ [needs/uses] [two/three/five] ~ to charge under the ~.","RING CAR ART SEA EAT ABLE TABLE CABLE"],
+ ["ALE TIMES PANTS BLOGS","MAPLES STABLE TABLES","[Two/Three/Four] ~ [shade/shelter] the [old/red] ~ and picnic ~.","TIES TIME ANTS PANS BLOG LOGS MALE MAPLE SALE STALE ALES TALES"]
+]
 const captions=[
   ['The cat spilled the ~|A raccoon opened my ~|My dog found the ~|A mouse tipped the ~',
    'left bright paw ~|made blue ~|left tiny ~|made fresh ~',
@@ -201,44 +250,73 @@ function caption(id,round){
   return bits.join(' ')
 }
 
-// Fixed order makes a given calendar date identical on every device.
+function expand(template,round){
+ return template.replace(/\[([^\]]+)\]/g,(_,group)=>{
+  const choices=group.split('/')
+  const token=choices[round%choices.length]
+  round=Math.floor(round/choices.length)
+  return token
+ })
+}
+const extraDictionary=new Set([...dictionary,...additions.flatMap(([s,t,_,w])=>(s+' '+t+' '+w).split(' '))])
+const extended=additions.map((row,i)=>({...makeBoard(row,i+buildings.length),dictionary:extraDictionary,story:expand(row[2],0)}))
+// A replacement floor must support all of the original winning routes.
+function donorOptions(b){
+ const routes=solve(b)
+ const pool=[...new Set([...Object.values(pools).flatMap(s=>s.split(' ')),...extended.flatMap(x=>x.floors),...[...b.dictionary].filter(w=>w.length===4||w.length===5)])]
+ return b.floors.map((word,n)=>{
+  const needed=new Set(routes.map(p=>p[n].letter))
+  const options=pool.filter(w=>w.length>=4&&w.length<=5&&w!==word&&w!==b.start&&!b.targets.some(t=>t.includes(w))&&[...needed].every(c=>w.includes(c)&&b.dictionary.has(w.replace(c,''))))
+  const off=(b.id*13+n*7)%Math.max(options.length,1)
+  return [word,...options.slice(off),...options.slice(0,off)]
+ })
+}
 let schedule
 function dailyDeck(){
  if(schedule)return schedule
- const used=new Set()
- function distinct(row){
-   const words=[row.start,...row.floors]
-   const key=words.join('-')
-   if(new Set(words).size!==4||used.has(key))return false
+ const families=[...buildings,...extended],options=families.map(donorOptions)
+ const used=new Set(),list=[]
+ for(let round=0;round<18;round++)for(const b of families){
+  if(round>=10&&b.id>=14)continue
+  const [a,c,d]=options[b.id]
+  let floors
+  for(let j=0;j<a.length*c.length*d.length;j++){
+   const candidate=[a[(round+j)%a.length],c[(round+Math.floor(j/a.length))%c.length],d[(round+Math.floor(j/a.length/c.length))%d.length]]
+   const key=[b.start,...candidate].join(' ')
+   if(used.has(key)||new Set([b.start,...candidate]).size!==4)continue
+   floors=candidate
    used.add(key)
-   return true
+   break
+  }
+  if(!floors)continue
+  const story=b.id<buildings.length?(round===0?b.story:caption(b.id,round-1)):expand(additions[b.id-buildings.length][2],round)
+  list.push({...b,floors,story})
  }
- const list=buildings.filter(distinct)
- const queues=needs.map((spec,id)=>{
-   const [a,b,c]=spec.split(' ').map(k=>pools[k].split(' '))
-   const queue=[]
-   for(const x of a)for(const y of b)for(const z of c){
-     const entry=makeBoard(stories[id],id,[x,y,z])
-     if(distinct(entry))queue.push(entry)
-   }
-   let seed=173+id
-   for(let i=queue.length-1;i>0;i--){
-     seed=(Math.imul(seed,1664525)+1013904223)>>>0
-     const j=seed%(i+1)
-     ;[queue[i],queue[j]]=[queue[j],queue[i]]
-   }
-   // Cap each family to avoid months of a single repeated answer set.
-   return queue.slice(0,47)
- })
- for(let round=0;queues.some(q=>q.length);round++){
-   for(const q of queues)if(q.length){
-     const next=q.pop()
-     next.story=caption(next.id,round)
-     list.push(next)
-   }
+ // Preserve the two launch weeks, then space out each family according to
+ // how many different boards it supports. Avoid repeating nearby answers.
+ const queues=families.map(b=>list.filter(x=>x.id===b.id))
+ const count=queues.map(q=>q.length)
+ const last=families.map(()=>-100)
+ const sequence=[]
+ while(sequence.length<list.length){
+  const n=sequence.length
+  const recent=sequence.slice(-4).flatMap(b=>b.targets)
+  let best=-Infinity,index=-1
+  for(let i=0;i<queues.length;i++){
+   const b=queues[i][0]
+   if(!b)continue
+   const served=count[i]-queues[i].length
+   const score=n<14?(i===n?1:0):
+    (served===0?10000:0)+(n-last[i])*count[i]/list.length
+    -b.targets.filter(t=>recent.includes(t)).length*1.2
+    -(sequence.at(-1).start===b.start?20000:0)
+   if(score>best){best=score;index=i}
+  }
+  sequence.push(queues[index].shift())
+  last[index]=n
  }
- schedule=list
+ schedule=sequence
  return schedule
 }
 function boardForDay(day){const deck=dailyDeck();return deck[(day-1)%deck.length]}
-if(typeof module!=='undefined')module.exports={buildings,practiceBoards,transfer,solve,shortest,dailyNumber,dailyDeck,boardForDay,hasMove}
+if(typeof module!=='undefined')module.exports={buildings,practiceBoards,transfer,solve,shortest,dailyNumber,dailyDeck,boardForDay,hasMove,extended}

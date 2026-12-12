@@ -67,3 +67,14 @@ test('New daily at local midnight, including year boundary',()=>{
  assert.equal(dailyNumber(new Date(2026,11,12)),2)
  assert.equal(dailyNumber(new Date(2027,0,1)),22)
 })
+test('Opening two months have distinct answer sets. Every family gets a turn.',()=>{
+ const families=dailyDeck().map(b=>b.targets.slice().sort().join(' '))
+ assert.equal(new Set(families.slice(0,62)).size,62)
+ assert.equal(new Set(families).size,62)
+ assert.equal(families.length,625)
+ for(const b of dailyDeck()){
+  assert.equal(b.targets.length,3)
+  assert.ok(!/[\[\]\/]/.test(b.story),b.story)
+  assert.ok(b.floors.every(w=>w.length>=4&&w.length<=5),b.floors.join(' '))
+ }
+})
