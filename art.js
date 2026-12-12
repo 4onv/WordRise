@@ -1,6 +1,7 @@
 // Original pixel sprites, lettering and city. Integer coordinates keep the art crisp.
 const $=id=>document.getElementById(id)
 const glyphs={
+ cup:'M6 3H18V8C18 17 6 17 6 8ZM6 5H2Q2 12 7 11M18 5H22Q22 12 17 11M12 15V20M8 21H16',
  calendar:'M5 5H19V20H5ZM5 10H19M9 3V7M15 3V7M9 14H10M14 14H15',
  down:'M6 9L12 15L18 9',volume:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 5Q25 12 19 19',
  mute:'M3 9H7L12 5V19L7 15H3ZM16 10L21 15M21 10L16 15',

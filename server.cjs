@@ -3,7 +3,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.svg':'image/svg+xml','.txt':'text/plain'}
 http.createServer((req,res)=>{
  const file=req.url.split('?')[0].replace(/^\//,'')||'index.html'
- if(!/^(index\.html|style\.css|(?:art|play|puzzles)\.js|assets\/[\w.-]+\.(?:woff2|svg|txt))$/.test(file))return res.writeHead(404).end()
+ if(!/^(index\.html|style\.css|(?:art|play|puzzles|account|auth|config|tutorial)\.js|assets\/[\w.-]+\.(?:woff2|svg|txt|js))$/.test(file))return res.writeHead(404).end()
  fs.readFile(path.join(__dirname,file),(e,data)=>{
   if(e)return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':types[path.extname(file)],'Cache-Control':'no-cache'}).end(data)

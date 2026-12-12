@@ -34,6 +34,7 @@ async function test(){
    console.log('Three answers and results verified',board.start)
   }
   assert.equal((await page.goto(origin)).status(),200)
+  await tap('#skip')
   await tap('#sound')
   await page.evaluate(()=>localStorage.setItem('wordrise-v1:d1','{}'))
   await page.reload()

@@ -7,20 +7,22 @@
 <title>WordRise · Daily word puzzle</title>
 <link rel="icon" href="assets/mark.svg">
 <link rel="preload" href="assets/jersey.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="city" aria-hidden="true"></canvas>
-<header>
+<header inert>
 <button id="puzzles" class="key" aria-label="Choose puzzle"><i data-icon="calendar"></i><span id="date"></span><i data-icon="down"></i></button>
 <h1 aria-label="WordRise"><svg id="logo" aria-hidden="true"></svg></h1>
 <nav aria-label="Game controls">
 <button class="key" id="sound" aria-label="Mute sound"><i data-icon="volume"></i></button>
+<button class="key" id="ranks" aria-label="Daily leaderboard" title="Daily leaderboard"><i data-icon="cup"></i></button>
 <button class="key" id="stats" aria-label="Statistics" title="Statistics"><i data-icon="stats"></i></button>
 <button class="key" id="help" aria-label="How to play" title="How to play"><i data-icon="help"></i></button>
 </nav>
 </header>
-<main>
+<main inert>
+<div class="instructions" id="loadingGame" role="status">Getting the lift ready…</div>
 <section class="story" aria-label="Complete the story"><div id="story"></div><div id="progress"></div></section>
 <div id="building">
 <canvas id="roof" width="204" height="20" aria-hidden="true"></canvas>
@@ -37,11 +39,16 @@
 <button class="key" id="undo"><i data-icon="undo"></i>Undo</button>
 <button class="key" id="hint"><i data-icon="hint"></i>Hint</button>
 <button class="key" id="reset"><i data-icon="reset"></i>Lobby</button>
+<button class="key gone" id="exitLesson">Skip tutorial</button>
 </div>
+<button class="profile" id="account">Streak &amp; sign in</button>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="inner"><button id="close" aria-label="Close"><i data-icon="close"></i></button><h2 id="modalTitle"></h2><div id="content"></div></div></dialog>
-<script src="art.js"></script>
-<script src="puzzles.js"></script>
-<script src="play.js"></script>
+<script src="art.js?v=3"></script>
+<script src="puzzles.js?v=3"></script>
+<script src="tutorial.js?v=3"></script>
+<script src="config.js?v=3"></script>
+<script src="auth.js?v=3"></script><script src="account.js?v=3"></script>
+<script src="play.js?v=3"></script>
 </body>
 </html>

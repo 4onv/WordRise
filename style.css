@@ -161,3 +161,52 @@ h2{font:42px/1 Jersey,monospace;margin:0 0 15px}
  .instructions{margin:9px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* Tutorial, player profile and daily rankings */
+.friends{display:flex;justify-content:center;align-items:end;gap:10px;padding:14px 0 0;margin:14px auto 18px;background:linear-gradient(#89d7fa,#b1e8ff 77%,#ffcf73 77%);border:3px solid var(--ink);border-radius:10px;box-shadow:0 3px var(--ink);overflow:hidden}
+.friends canvas{width:21%;max-width:72px}
+.friends canvas:nth-child(2){width:25%;max-width:86px}
+#content .big{width:100%;min-height:48px;margin:10px 0 4px;text-decoration:none;color:var(--ink)}
+.plain,.profile{display:block;padding:12px 0 2px;margin:4px auto 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-size:15px;font-weight:900;min-height:40px}
+.profile{padding:5px 12px;margin-top:17px;border-radius:8px;background:#fff9e7ee;font-size:14px;min-height:34px;text-decoration:none;border:2px solid var(--ink)}
+.training :is(#undo,#hint,#reset,#account,#ranks,#stats),.training #puzzles i:last-child{display:none}
+.training .actions #exitLesson{min-width:160px}
+.training .clued:not(.gap){outline:3px solid #fff;outline-offset:1px}
+.training .instructions{min-height:48px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+td,th{padding:7px 3px}
+td{border-top:2px solid #dac6ac}
+.mine{background:#b4f4d9}
+#status{color:#932c31;margin-top:8px}
+.empty{margin:14px auto 20px}
+.empty .friends{max-width:210px}
+#modalTitle{padding:0 16px;font-size:clamp(32px,9vw,42px);text-wrap:balance}
+main[inert]>:not(#loadingGame){display:none}
+#modalTitle svg{width:83%;margin:7px auto 20px;overflow:visible;shape-rendering:crispEdges}
+#content p{text-wrap:pretty}
+.training .gap:hover:not(.clued):not(.hot):before{content:"+";color:#74d7cc;background:none;border:2px dashed #65afac}
+@media(max-width:360px){#modalTitle{font-size:29px}}
+@media(max-height:680px){.profile{margin-top:11px}body{padding-bottom:8px}}
+@media(min-width:681px) and (max-width:960px){
+ h1{width:32%}
+ nav{gap:6px}
+ nav .key{width:40px}
+}
+@media(max-width:410px){
+ nav{gap:5px}
+ nav .key{width:36px}
+ .inner{padding:24px 16px 20px}
+ #close{right:6px;top:6px}
+ #content .key{min-height:44px}
+ .training .instructions{min-height:46px}
+}
+@media(max-width:360px){
+ header{width:calc(100% - 18px)}
+ #puzzles{padding-inline:5px;font-size:13px;gap:3px}
+ #puzzles i:first-child{display:none}
+ nav{gap:4px}
+ td,th{padding:6px 2px;font-size:13px}
+}
+#authForm{text-align:left}
+#entry{margin-top:6px;display:block;width:100%;font:inherit;color:var(--ink);border:2px solid var(--ink);padding:11px;border-radius:9px}
+#entry:focus-visible{outline:3px solid #0570c7;outline-offset:2px}
+#emailLabel{overflow-wrap:anywhere}

@@ -1,4 +1,5 @@
-const modal=$('modal'), content=$('content'), storeKey='wordrise-v1:'
+const modal=$('modal'), content=$('content')
+let storeKey='wordrise-v1:'
 function read(key,alt){
  try{
   const data=JSON.parse(localStorage.getItem(storeKey+key))??alt
@@ -13,7 +14,7 @@ const word=()=>state.trip.at(-1)?.next??board.start
 const finished=()=>state.solved.length===3
 const current=()=>state.trip.length
 const today=()=> 'Daily #'+String(day).padStart(3,'0')
-const label=()=> !practice?today():key.startsWith('replay')?'Replay #'+day:'Practice '+(board.id+1)
+const label=()=> training?'Tutorial':!practice?today():key.startsWith('replay')?'Replay #'+day:'Practice '+(board.id+1)
 const still=matchMedia('(prefers-reduced-motion: reduce)')
 function tone(notes=[392,523],dur=.105){
  if(!sound||!window.AudioContext)return
@@ -38,7 +39,9 @@ setSound()
 
 function restore(which,game){
  const data=read(which,null)
- const fresh={trip:[],solved:[],hints:0,moves:0,routes:{},seen:[]}
+ const fresh={trip:[],solved:[],hints:0,moves:0,routes:{},seen:[],log:[]}
+ if(which==='tutorial')return fresh
+ if(Array.isArray(data?.log))fresh.log=data.log
  if(!data||typeof data!=='object')return fresh
  // Rebuild moves from their indexes. Never render unchecked saved words or HTML.
  const valid=solve(game)
@@ -62,10 +65,14 @@ function restore(which,game){
  return fresh
 }
 function start(id=null){
+ training=id==='tutorial'
+ document.body.classList.toggle('training',training)
+ $('exitLesson').classList.toggle('gone',!training)
+ $('exitLesson').textContent=returnBoard===null?'Skip tutorial':'Back to puzzle'
  practice=id!==null
- board=practice&&id!=='replay'?practiceBoards[id]:boardForDay(day)
+ board=training?lesson:practice&&id!=='replay'?practiceBoards[id]:boardForDay(day)
  paths=solve(board)
- key=!practice?'d'+day:id==='replay'?'replay'+day:'practice-'+id
+ key=training?'tutorial':!practice?'d'+day:id==='replay'?'replay'+day:'practice-'+id
  state=restore(key,board)
  pick=tip=drag=null;notes=''
  modal.close();paint()
@@ -76,7 +83,7 @@ function tile(ch){return '<span class="tile">'+ch+'</span>'}
 function paint(){
  $('date').textContent=label()
  $('progress').textContent=(finished()?'Story complete':'Fill the story')+' · '+state.solved.length+'/3'
- $('puzzles').setAttribute('aria-label',label()+', choose puzzle')
+ $('puzzles').setAttribute('aria-label',training?'Tutorial, exit to puzzle':label()+', choose puzzle')
  const parts=board.story.split('~')
  $('story').innerHTML=parts.map((part,i)=>{
   if(i)part=part.replace(/^[.,!?]/,'')
@@ -117,6 +124,7 @@ function guidance(){
  return 'Move a letter from '+board.floors[current()]+' to '+word()+'. Keep both words real.'
 }
 function drawRack(){
+ if(training)coach()
  document.querySelectorAll('[data-idx]').forEach(t=>{
   const idx=+t.dataset.idx
   t.classList.toggle('selected',pick===idx)
@@ -139,16 +147,20 @@ function drawRack(){
 }
 function select(i){
  if(finished()||current()===3)return
+ if(training&&i!==tip.index){lessonError();return}
  pick=pick===i?null:i;notes='';drawRack();tone([pick===null?310:514],.06)
 }
 function rewind(n){
  if(finished())return
+ if(training&&(current()!==3||n!==2)){lessonError();return}
  state.trip.length=n;pick=tip=null;notes=''
- save(key,state);paint();tone([440,330],.065)
+ if(!training)save(key,state)
+ paint();tone([440,330],.065)
 }
 function undo(){if(pick!==null)select(pick);else if(current())rewind(current()-1)}
 function play(j){
  if(pick===null||current()===3||finished())return
+ if(training&&j!==tip.gap){lessonError();return}
  const keyboard=document.activeElement?.matches('.gap:focus-visible')
  let step=transfer(board,word(),current(),pick,j)
  if(!step)return
@@ -161,6 +173,7 @@ function play(j){
   tone([196,147],.08);return
  }
  let old=document.querySelector('.active .selected').getBoundingClientRect()
+ if(!practice)state.log.push([current(),pick,j])
  state.trip.push(step);state.moves++;notes=''
  pick=tip=null
  if(current()===3){
@@ -177,7 +190,9 @@ function play(j){
    }
   }
  }
- save(key,state);paint()
+ if(!training)save(key,state)
+ paint()
+ if(!practice&&finished()&&online)syncScore()
  tone(current()===3?[523,659,784,1046]:[392+current()*70,523+current()*70])
  if(!still.matches){
   const el=$('rack').children[j],dest=el.getBoundingClientRect()
@@ -186,9 +201,10 @@ function play(j){
   document.querySelector('.active .word')?.animate([{filter:'brightness(1.55)'},{filter:'none'}],{duration:340})
  }
  if(finished())setTimeout(()=>{if(finished()&&!modal.open)results()},600)
- else if(keyboard)(current()===3?$('undo'):document.querySelector('.active .tile'))?.focus({preventScroll:true})
+ else if(keyboard)(current()===3?training?document.querySelector('.plaque.clued'):$('undo'):document.querySelector('.active .tile'))?.focus({preventScroll:true})
 }
 function hint(){
+ if(training)return
  if(finished())return results()
  let routes=paths.filter(p=>!state.solved.includes(p[2].next))
  let depth=current()
@@ -265,7 +281,7 @@ function endDrag(e){
 window.addEventListener('pointerup',endDrag)
 window.addEventListener('pointercancel',endDrag)
 window.addEventListener('keydown',e=>{
- if(modal.open||drag||e.metaKey||e.ctrlKey||e.altKey)return
+ if(!state||modal.open||drag||e.metaKey||e.ctrlKey||e.altKey)return
  const k=e.key.toUpperCase()
  if(k==='BACKSPACE'||k==='ESCAPE'){e.preventDefault();undo();return}
  if(finished()||current()===3)return
@@ -284,6 +300,7 @@ window.addEventListener('keydown',e=>{
 function show(title,html){
  $('modalTitle').textContent=title;content.innerHTML=html
  if(!modal.open)modal.showModal()
+ modal.scrollTop=0
 }
 $('close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
@@ -291,21 +308,23 @@ $('help').onclick=()=>{
  show('How to play','<p>Ride the lift three times to fill in the missing words in today’s story.</p><div class="example">CAR<b>T</b> + RAIN → CAR + <b>T</b>RAIN</div><ol><li>Take one letter from the lit floor. Tap a + in the lift or drag it into a gap.</li><li>Both words must stay real. Other letters stay in order.</li><li>At the roof, your six-letter word must fit a blank. Find all three endings.</li><li>Stuck? Tap a previous floor to replay it. Lobby starts a fresh ride. Solved words stay put.</li></ol><small>Keyboard · Type a letter, then a gap number from 1 on the left. Backspace undoes.</small><button class="key primary" id="got">Let’s play</button>')
  $('got').insertAdjacentHTML('beforebegin','<p>Expert goal · Find all three in '+shortest(paths)+' moves. Rewind for free. Only successful transfers count. A repeated hint is free.</p>')
  $('got').onclick=()=>modal.close()
+ if(!training){
+  $('got').insertAdjacentHTML('beforebegin','<button class="key primary" id="learn">Play tutorial</button>')
+  $('got').remove()
+  $('learn').onclick=beginLesson
+ }
 }
 $('puzzles').onclick=()=>{
+ if(training)return leaveLesson()
  const daily=restore('d'+day,boardForDay(day))
  const row=(id,name,s)=>'<button class="key wide '+(id==='day'?'primary':'')+'" data-board="'+id+'"><span>'+name+'</span><span>'+s.length+' / 3</span></button>'
  show('Choose a puzzle',row('day',today(),daily.solved)+'<p>Practice · No effect on your streak</p>'+practiceBoards.map(b=>row(b.id,'Practice '+(b.id+1)+' · '+b.start,restore('practice-'+b.id,b).solved)).join(''))
  content.querySelectorAll('[data-board]').forEach(el=>el.onclick=()=>start(el.dataset.board==='day'?null:+el.dataset.board))
 }
-$('stats').onclick=()=>{
- const wins=read('wins',{}),days=Object.keys(wins).map(Number).sort((a,b)=>a-b)
- let cur=0,longest=0,prior=0
- for(const d of days){cur=prior===d-1?cur+1:1;prior=d;longest=Math.max(longest,cur)}
- if(prior<day-1)cur=0
- show('Daily statistics','<div class="counts"><span><strong>'+days.length+'</strong>Solved</span><span><strong>'+cur+'</strong>Streak</span><span><strong>'+longest+'</strong>Best streak</span></div><p>'+today()+' · '+restore('d'+day,boardForDay(day)).solved.length+' of 3 found</p><small>Saved on this device. Daily puzzles change at local midnight.</small>')
-}
+$('stats').onclick=$('account').onclick=profile
+$('ranks').onclick=leaderboard
 function results(){
+ if(training)return graduation()
  const best=shortest(paths)
  show(state.moves===best?'Perfect route!':'Story complete!', '<p>'+label()+' · '+state.moves+' moves · '+state.hints+' hints</p>'+board.targets.map(t=>'<div class="answerline">'+state.routes[t].join(' → ')+'</div>').join('')+'<p>'+board.story.split('~').map((s,i)=>s+'<strong>'+(board.targets[i]??'').toLowerCase()+'</strong>').join('')+'</p><p>Fewest possible moves · '+best+'</p><button class="key primary" id="copy">Share score</button><button class="key" id="more">More puzzles</button><small id="copied"></small><button id="replay">Replay in practice</button>')
  $('replay').onclick=()=>{
@@ -315,17 +334,25 @@ function results(){
    start(replay?'replay':board.id)
  }
  $('more').onclick=$('puzzles').onclick
+ if(!practice&&online){
+  $('copy').insertAdjacentHTML('beforebegin','<button class="key wide primary" id="place"><i>'+icon('cup')+'</i>Daily leaderboard</button>')
+  $('place').onclick=leaderboard
+  $('copy').classList.remove('primary')
+ }
  $('copy').onclick=async()=>{
   const txt='WordRise · '+label()+'\n🛗 🟩 🟩 🟩\n'+state.moves+' moves · '+best+' optimal · '+state.hints+' hints'+(location.protocol==='https:'?'\n'+location.origin+location.pathname:'')
   try{await navigator.clipboard.writeText(txt);$('copied').textContent='Score copied!'}catch{$('copied').textContent=txt}
  }
 }
 function midnight(){
- if(day===dailyNumber()||drag)return
+ if(!state||day===dailyNumber()||drag)return
  day=dailyNumber()
+ if(account){account.score=null;account.listed=false;account.rows=[]}
+ if(training&&returnBoard==='replay')returnBoard=null
  if(!practice||key.startsWith('replay'))start()
  else if(modal.open)modal.close()
+ if(online)refreshAccount()
 }
 document.addEventListener('visibilitychange',midnight)
 setInterval(midnight,15000)
-start()
+boot()

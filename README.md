@@ -4,9 +4,11 @@
 
 To play offline, download the repository, extract the files and open **index.html** in a modern browser. The website includes the fonts, artwork and puzzle generator. No sign-in or installation is required.
 
-For a local web preview run `node server.cjs` and visit [the local game](http://127.0.0.1:4178/). Run `node --test test.cjs` to check the routes, letter counts, first puzzle's minimum and daily rollover. For static hosting copy index.html, style.css, art.js, puzzles.js, play.js and assets.
+For a local web preview run `node server.cjs` and visit [the local game](http://127.0.0.1:4178/). Run `node --test test.cjs` to check the routes, letter counts, first puzzle's minimum and daily rollover. For static hosting copy index.html, style.css, all root browser .js files and assets.
 
 ## Play
+
+First visit? Play a guided practice story or skip straight to today. Reopen the tutorial with the question mark. The tutorial never changes your daily progress. My streak counts consecutive daily wins through today or yesterday. Guest wins stay in this browser.
 
 Start with the three-letter word in the lift. Steal one letter from the lit floor. Tap a gap or drag the letter into the lift. The remaining floor word and the new lift word must both be valid. Every floor changes the lift word. Your six-letter result must fill one blank in today's story. Find three different endings.
 
@@ -25,6 +27,10 @@ Each family in puzzles.js has a starting word, three targets, a story and sets o
 ## Tests
 
 Run `node --test test.cjs` for the complete schedule. It checks solvability, distinct boards and prompts, separation from practice, legal transfers, scoring and calendar changes. For the touch and keyboard scenarios, start the local server, make Playwright and its Chromium browser available, then run `node tests/browser.cjs`. The test uses a disposable browser and a simulated clock. It also checks damaged save recovery and that replay leaves the daily score intact.
+
+## Optional accounts
+
+This build defaults to guest play. [Supabase setup and testing](supabase/README.md) covers the private preview, passwordless sign-in and opt-in leaderboard. The player only needs the GitHub Pages URL. Supabase JS 2.120.0 is bundled with its license in assets and loads only when online play is configured.
 
 ## Credits
 
