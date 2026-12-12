@@ -27,6 +27,9 @@ main{width:min(calc(100vw - 34px),var(--board));display:flex;flex-direction:colu
 .blank{display:inline-block;line-height:1.04;min-width:4.4em;border-bottom:3px dashed #a66a4d;vertical-align:baseline;color:#12695d;font-size:.9em;letter-spacing:.2px;font-weight:1000}
 .blank.done{border-color:#228676;border-bottom-style:solid;animation:pop .27s ease-out}
 .nowrap{white-space:nowrap}
+#progress{position:absolute;top:100%;left:50%;transform:translateX(-50%);border-radius:0 0 8px 8px;padding:3px 14px 5px;white-space:nowrap;line-height:1.25;font-size:15px;background:var(--ink);color:#fff8db}
+@media(max-width:680px),(max-height:760px){#progress{font-size:13px;padding:3px 8px}}
+@media(max-width:360px){#progress{font-size:12px}#puzzles{padding-inline:6px;font-size:14px}}
 #building{width:100%;position:relative;margin-top:clamp(28px,5vh,52px);filter:drop-shadow(0 5px 0 #352e5547);user-select:none}
 #roof{position:absolute;bottom:100%;left:-1.5%;width:103%;height:auto;pointer-events:none;z-index:-1}
 #building:before,.base{display:block;position:relative;content:"";width:103%;margin-left:-1.5%;height:16px;background:linear-gradient(#ffe3a0 35%,#f5a061 35%);border:var(--edge) solid var(--ink);border-radius:4px}

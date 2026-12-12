@@ -2,7 +2,7 @@
 
 [Play WordRise](https://4onv.github.io/WordRise/) · Steal a letter from each floor and ride the lift to three different endings.
 
-To play offline, download the repository, extract the files and open **index.html** in a modern browser. The website includes the fonts, artwork and all eight puzzles. No sign-in or installation is required.
+To play offline, download the repository, extract the files and open **index.html** in a modern browser. The website includes the fonts, artwork and puzzle generator. No sign-in or installation is required.
 
 For a local web preview run `node server.cjs` and visit [the local game](http://127.0.0.1:4178/). Run `node --test test.cjs` to check the routes, letter counts, first puzzle's minimum and daily rollover. For static hosting copy index.html, style.css, art.js, puzzles.js, play.js and assets.
 
@@ -14,13 +14,17 @@ Start with the three-letter word in the lift. Steal one letter from the lit floo
 - Type a letter and press 1–6 to select an insertion gap from left to right. Arrow keys and Enter also work for the gaps. Backspace undoes.
 - Hint suggests a letter, a placement or where to branch. Successful transfers count as moves. Undo is free but does not erase the original move.
 - The results card calculates the fewest possible transfers across all three routes. Try matching that score without hints.
-- The daily menu opens the other seven puzzles as practice. Replay a completed puzzle from its results screen.
+- The daily menu opens three separate practice puzzles. You can also replay a completed puzzle from its results screen without altering your score.
 
-## Version one
+## How the daily puzzle works
 
-The daily number starts on December 11, 2026. This prototype cycles through eight hand-authored boards at local midnight. Practice uses the same pool, so later dailies may look familiar. Play history is local to this browser and origin. File and HTTP previews have separate storage. The puzzles use small curated word lists and may omit real words. The answer sets are fixed and all puzzles are solvable offline.
+The daily number starts on December 11, 2026. Each device selects the same puzzle for a given local calendar date and changes it at midnight. A deterministic generator assembles 606 distinct boards and prompts from 14 answer sets and hand-edited clue fragments. The answer sets recur with different floors and wording. After 606 days the schedule cycles. No scheduled publishing job or external text service is needed. Practice uses separate answers. Daily and practice progress are stored on this device. File and HTTP previews have separate storage.
 
-Each entry in puzzles.js contains a lobby word, the floors in ascending order, three answers, the story with three blanks and the allowed vocabulary. Solve enumerates every legal letter removal and insertion. Shortest checks all successful route orders, retaining their shared prefixes. A new building should pass the tests before release.
+Each family in puzzles.js has a starting word, three targets, a story and sets of floor words. The vocabulary is curated and may omit valid words. The solver enumerates every legal removal and insertion. The minimum score accounts for shared prefixes when rewinding. Repeating a hint on the same path costs nothing.
+
+## Tests
+
+Run `node --test test.cjs` for the complete schedule. It checks solvability, distinct boards and prompts, separation from practice, legal transfers, scoring and calendar changes. For the touch and keyboard scenarios, start the local server, make Playwright and its Chromium browser available, then run `node tests/browser.cjs`. The test uses a disposable browser and a simulated clock. It also checks damaged save recovery and that replay leaves the daily score intact.
 
 ## Credits
 

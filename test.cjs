@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict')
 const {test}=require('node:test')
-const {buildings,solve,transfer,shortest,dailyNumber}=require('./puzzles.js')
+const {buildings,practiceBoards,solve,transfer,shortest,dailyNumber,boardForDay,dailyDeck,hasMove}=require('./puzzles.js')
 
 const letters=s=>[...s].sort().join('')
-for(const b of buildings){
+for(const b of [...buildings,...practiceBoards]){
  test('Three reachable story answers from '+b.start,()=>{
   assert.equal(b.story.split('~').length,4)
   assert.equal(b.targets.length,3)
@@ -32,6 +32,29 @@ test('A legal detour and an invalid transfer are distinct',()=>{
  assert.ok(!solve(b).some(p=>p[0].next==='SPIN'))
  assert.equal(transfer(b,'PIN',0,1,0).ok,false)
  assert.equal(transfer(b,'PIN',0,3,5),null)
+ assert.equal(hasMove(b,'PAIN',1),false)
+ assert.equal(hasMove(b,'PINT',1),true)
+})
+test('Every scheduled day is distinct and solvable and practice cannot spoil the daily',()=>{
+ const keys=new Set(),prompts=new Set(),practiceAnswers=new Set(practiceBoards.flatMap(b=>b.targets))
+ const deck=dailyDeck()
+ assert.ok(deck.length>=365)
+ for(const [i,b] of deck.entries()){
+   const key=[b.start,...b.floors].join('-')
+   assert.ok(!keys.has(key),key)
+   keys.add(key)
+   assert.equal(b.story.split('~').length,4)
+   assert.ok(!prompts.has(b.story),b.story)
+   prompts.add(b.story)
+   assert.equal(boardForDay(i+1),b)
+   assert.ok(!b.targets.some(t=>practiceAnswers.has(t)))
+   const paths=solve(b)
+   assert.deepEqual(new Set(paths.map(p=>p[2].next)),new Set(b.targets),key)
+   assert.ok(shortest(paths)>=5 && shortest(paths)<=9,key)
+   assert.notEqual(boardForDay(i+2).start,b.start)
+ }
+ assert.equal(boardForDay(deck.length+1),boardForDay(1))
+ assert.notDeepEqual(boardForDay(9).floors,boardForDay(1).floors)
 })
 test('Two final gaps give different endings, saving a trip',()=>{
  const b=buildings[0]
