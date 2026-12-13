@@ -36,7 +36,7 @@ async function test(){
   await tap('[data-gap="0"]')
   assert.equal(await text('#rack'),'RATE')
   for(const [idx,gap] of [[0,0],[3,5],[2,5],[4,5]]){
-   if(await a.locator('.plaque.clued').count())await tap('.plaque.clued')
+   if(idx===2||idx===4)assert.equal(await text('#rack'),'GRATE')
    await tap('[data-idx="'+idx+'"]')
    await tap('[data-gap="'+gap+'"]')
   }
@@ -82,7 +82,7 @@ async function test(){
   await tap('#goDay')
   assert.equal(await text('#rack'),plan[0][0].next)
   for(const [i,route] of plan.entries()){
-   if(i)await tap('[data-n="0"] .plaque')
+   if(i&&await a.locator('#reset').isEnabled())await tap('#reset')
    for(const s of route.slice(i?0:1))await step(s)
   }
   await tap('#place')

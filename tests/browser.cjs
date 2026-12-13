@@ -20,12 +20,13 @@ async function test(){
   async function finish(board){
    const paths=solve(board)
    for(const [n,answer] of board.targets.entries()){
-    if(n)await tap('[data-n="0"] .plaque')
+    if(n&&await page.locator('#reset').isEnabled())await tap('#reset')
     const path=paths.find(p=>p.at(-1).next===answer)
     for(const step of path){
      await tap('[data-idx="'+step.index+'"]')
      await tap('[data-gap="'+step.gap+'"]')
-     assert.equal(await text('#rack'),step.next)
+     if(step.next.length<6||n===2)assert.equal(await text('#rack'),step.next)
+     else assert.ok(await page.locator('.active [data-idx]').count()>0)
     }
     assert.equal(await page.locator('.blank.done').count(),n+1)
    }
@@ -42,7 +43,8 @@ async function test(){
   await tap('[data-idx="2"]')
   await tap('[data-gap="1"]')
   assert.match(await text('#message'),/No move/)
-  await tap('#hint');await tap('#hint')
+  await tap('#hint');await tap('#define');await tap('#close')
+  await tap('#hint');await page.waitForSelector('#meaning');await tap('#close')
   assert.equal((await storage('d1')).hints,1)
   await tap('#undo')
   await page.keyboard.press('t')

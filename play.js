@@ -62,6 +62,7 @@ function restore(which,game){
  }
  for(const field of ['moves','hints'])if(Number.isSafeInteger(data[field])&&data[field]>=0)fresh[field]=data[field]
  if(Array.isArray(data.seen))fresh.seen=data.seen.filter(x=>typeof x==='string')
+ if(game.targets.includes(data.focus))fresh.focus=data.focus
  return fresh
 }
 function start(id=null){
@@ -71,9 +72,10 @@ function start(id=null){
  $('exitLesson').textContent=returnBoard===null?'Skip tutorial':'Back to puzzle'
  practice=id!==null
  board=training?lesson:practice&&id!=='replay'?practiceBoards[id]:boardForDay(day)
- paths=solve(board)
+ paths=solve(board).sort((a,b)=>board.targets.indexOf(a[2].next)-board.targets.indexOf(b[2].next))
  key=training?'tutorial':!practice?'d'+day:id==='replay'?'replay'+day:'practice-'+id
  state=restore(key,board)
+ focusNext()
  pick=tip=drag=null;notes=''
  modal.close();paint()
  if(!firstLoad&&finished())results()
@@ -82,7 +84,7 @@ function start(id=null){
 function tile(ch){return '<span class="tile">'+ch+'</span>'}
 function paint(){
  $('date').textContent=label()
- $('progress').textContent=(finished()?'Story complete':'Fill the story')+' · '+state.solved.length+'/3'
+ $('progress').textContent=(finished()?'Story complete':training?'Fill the story':'Tap a blank for hints')+' · '+state.solved.length+'/3'
  $('puzzles').setAttribute('aria-label',training?'Tutorial, exit to puzzle':label()+', choose puzzle')
  const parts=board.story.split('~')
  $('story').innerHTML=parts.map((part,i)=>{
@@ -90,8 +92,13 @@ function paint(){
   if(!board.targets[i])return part
   const found=state.solved.includes(board.targets[i])
   const punctuation=parts[i+1].match(/^[.,!?]/)?.[0]??''
-  return part+'<span class="nowrap"><span class="blank'+(found?' done':'')+'" '+(found?'':'role="img" aria-label="missing word"')+'>'+(found?board.targets[i]:'')+'</span>'+punctuation+'</span>'
+  const t=board.targets[i]
+  const blank=found?'<span class="blank done" data-solved="'+i+'">'+t+'</span>':
+   training?'<span class="blank" role="img" aria-label="Missing word '+(i+1)+'"></span>':
+   '<button class="blank'+(state.focus===t?' focus':'')+'" data-blank="'+i+'" aria-label="Hints for blank '+(i+1)+'"><b>'+(i+1)+'</b></button>'
+  return part+'<span class="nowrap">'+blank+punctuation+'</span>'
  }).join('')
+ $('story').querySelectorAll('[data-blank]').forEach(el=>el.onclick=()=>hintBook(board.targets[+el.dataset.blank]))
  $('floors').innerHTML=[2,1,0].map(n=>{
   const past=n<current(),active=n===current()&&!finished()
   const source=past?state.trip[n].rest:board.floors[n]
@@ -112,16 +119,15 @@ function paint(){
  $('dots').setAttribute('aria-label',state.solved.length+' of 3 answers found')
  $('undo').disabled=finished()||(!current()&&pick===null)
  $('reset').disabled=finished()||!current()
- $('hint').innerHTML=finished()?'<i>'+icon('stats')+'</i>Results':'<i>'+icon('hint')+'</i>Hint'
- $('reset').title='Return to the lobby and keep your answers'
+ $('hint').innerHTML=finished()?'<i>'+icon('stats')+'</i>Results':'<i>'+icon('hint')+'</i>Hints'
+ $('reset').title='Restart this route and keep your answers'
  drawRack()
 }
 function guidance(){
  if(finished())return 'Story complete! All three words found.'
- if(current()===3)return 'Tap a floor to find another ending.'
  if(pick!==null)return 'Choose a gap in '+word()+' for '+board.floors[current()][pick]+'.'
  if(current()>0 && !hasMove(board,word(),current()))return 'No move from '+word()+'. Undo to try another route.'
- return 'Move a letter from '+board.floors[current()]+' to '+word()+'. Keep both words real.'
+ return 'Move one letter from '+board.floors[current()]+' to '+word()+'.'
 }
 function drawRack(){
  if(training)coach()
@@ -143,7 +149,7 @@ function drawRack(){
  }
  box.innerHTML=gap(0)+[...w].map((ch,j)=>tile(ch)+gap(j+1)).join('')
  $('undo').disabled=finished()||(!current()&&pick===null)
- $('message').textContent=notes||guidance()
+ describeMove()
 }
 function select(i){
  if(finished()||current()===3)return
@@ -152,8 +158,9 @@ function select(i){
 }
 function rewind(n){
  if(finished())return
- if(training&&(current()!==3||n!==2)){lessonError();return}
+ if(training){lessonError();return}
  state.trip.length=n;pick=tip=null;notes=''
+ focusNext()
  if(!training)save(key,state)
  paint();tone([440,330],.065)
 }
@@ -176,13 +183,16 @@ function play(j){
  if(!practice)state.log.push([current(),pick,j])
  state.trip.push(step);state.moves++;notes=''
  pick=tip=null
- if(current()===3){
-  if(!board.targets.includes(step.next))notes=step.next+' doesn’t fit the story. Tap a floor to retry.'
-  else if(state.solved.includes(step.next))notes='Already found '+step.next+'. Try another route.'
+ const rooftop=current()===3
+ let found=false
+ if(rooftop){
+  if(!board.targets.includes(step.next))notes=step.next+' doesn’t fit.'
+  else if(state.solved.includes(step.next))notes=step.next+' already found.'
   else{
+   found=true
    state.solved.push(step.next)
    state.routes[step.next]=[board.start,...state.trip.map(t=>t.next)]
-   notes=finished()?'Story complete! All three words found.':step.next+' found! Tap a floor to rewind.'
+   notes=finished()?'Story complete! All three words found.':step.next+' fits!'
    if(finished()&&!practice){
     const wins=read('wins',{})
     wins[day]={moves:state.moves,hints:state.hints}
@@ -190,13 +200,20 @@ function play(j){
    }
   }
  }
+ focusNext()
+ if(rooftop&&!finished())notes+=' Back to '+(current()+1)+'F with '+word()+'.'
  if(!training)save(key,state)
  paint()
  if(!practice&&finished()&&online)syncScore()
- tone(current()===3?[523,659,784,1046]:[392+current()*70,523+current()*70])
+ tone(rooftop?[523,659,784,1046]:[392+current()*70,523+current()*70])
  if(!still.matches){
-  const el=$('rack').children[j],dest=el.getBoundingClientRect()
-  el.animate([{transform:'translate('+(old.x-dest.x)+'px,'+(old.y-dest.y)+'px)',background:'#ffce62'},{transform:'translate(0,0)'}],{duration:330,easing:'cubic-bezier(.2,.8,.25,1)'})
+  const returning=rooftop&&!finished()
+  const el=returning?document.querySelector('[data-solved="'+board.targets.indexOf(step.next)+'"]'):$('rack').children[j]
+  if(el&&(!returning||found)){
+   const dest=el.getBoundingClientRect()
+   el.animate([{transform:'translate('+(old.x-dest.x)+'px,'+(old.y-dest.y)+'px)',background:'#ffce62'},{transform:'translate(0,0)'}],{duration:330,easing:'cubic-bezier(.2,.8,.25,1)'})
+  }
+  if(returning)$('rack').animate([{transform:'translateY(-15px)',opacity:.3},{transform:'translateY(0)',opacity:1}],{duration:320})
   document.querySelector('.signal i').animate([{transform:'translateY(5px)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:350})
   document.querySelector('.active .word')?.animate([{filter:'brightness(1.55)'},{filter:'none'}],{duration:340})
  }
@@ -205,34 +222,9 @@ function play(j){
   if(!training)celebrate()
   setTimeout(()=>{if(ride===state&&finished()&&!modal.open)results()},training||still.matches?450:1530)
  }
- else if(keyboard)(current()===3?training?document.querySelector('.plaque.clued'):$('undo'):document.querySelector('.active .tile'))?.focus({preventScroll:true})
+ else if(keyboard)document.querySelector('.active .tile')?.focus({preventScroll:true})
 }
-function hint(){
- if(training)return
- if(finished())return results()
- let routes=paths.filter(p=>!state.solved.includes(p[2].next))
- let depth=current()
- const matching=d=>routes.filter(p=>p.slice(0,d).every((step,i)=>step.next===state.trip[i].next))
- while(depth>0&&!matching(depth).length)depth--
- const step=matching(depth)[0][depth]
- if(depth!==current()){
-  notes='Go back to floor '+(depth+1)+' for a new answer.'
-  document.querySelector('[data-n="'+depth+'"] .plaque').classList.add('clued')
- }else if(tip?.index===step.index||pick===step.index){
-  pick=step.index;tip=step
-  notes='Place '+step.letter+' to make '+step.next+'.'
- }else{
-  pick=null;tip={index:step.index}
-  notes='Take '+step.letter+' from '+board.floors[depth]+'. Where does it go?'
- }
- const hintId=state.trip.map(m=>m.next).join('-')+'|'+notes
- if(!state.seen.includes(hintId)){
-  state.seen.push(hintId);state.hints++
-  save(key,state)
- }
- drawRack();tone([650],.12)
-}
-$('hint').onclick=hint
+$('hint').onclick=()=>hintBook()
 $('undo').onclick=undo
 $('reset').onclick=()=>rewind(0)
 $('rack').onclick=e=>{let g=e.target.closest('.gap');if(g)play(+g.dataset.gap)}
@@ -309,7 +301,7 @@ function show(title,html){
 $('close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 $('help').onclick=()=>{
- show('How to play','<p>Ride the lift three times to fill in the missing words in today’s story.</p><div class="example">CAR<b>T</b> + RAIN → CAR + <b>T</b>RAIN</div><ol><li>Take one letter from the lit floor. Tap a + in the lift or drag it into a gap.</li><li>Both words must stay real. Other letters stay in order.</li><li>At the roof, your six-letter word must fit a blank. Find all three endings.</li><li>Stuck? Tap a previous floor to replay it. Lobby starts a fresh ride. Solved words stay put.</li></ol><small>Keyboard · Type a letter, then a gap number from 1 on the left. Backspace undoes.</small><button class="key primary" id="got">Let’s play</button>')
+ show('How to play','<p>Fill the three blanks in any order. The gold number shows which blank your floor clue is for.</p><div class="example">CAR<b>T</b> + RAIN → CAR + <b>T</b>RAIN</div><ol><li>Read the clue below the lift. “A wheeled carrier → a vehicle (3)” means take T from CART to leave CAR.</li><li>Tap a + or drag T into RAIN to make TRAIN. Both words must be real. Other letters stay in order.</li><li>At the roof, a fitting word fills its blank. The lift returns automatically, keeping any useful letters.</li><li>Tap a blank for hints. Use a floor arrow or Restart to try a different route. Solved words stay put.</li></ol><small>Type a letter, then a gap number from 1 on the left. Backspace undoes.</small><button class="key primary" id="got">Let’s play</button>')
  $('got').insertAdjacentHTML('beforebegin','<p>Expert goal · Find all three in '+shortest(paths)+' moves. Rewind for free. Only successful transfers count. A repeated hint is free.</p>')
  $('got').onclick=()=>modal.close()
  if(!training){
@@ -334,7 +326,7 @@ function results(){
  const streak=practice?'':('<div class="run">'+score.streak+' day streak</div>'+countdown())
  show(score.title+'!', '<div class="resultHead">'+score.name+' · '+score.moves+' moves · '+score.hints+' hints</div>'+
  '<div class="resultScene">'+friends()+'</div>'+streak+
- '<details id="routes"><summary>My routes · '+best+' moves possible</summary><p>'+board.story.split('~').map((s,i)=>s+'<strong>'+(board.targets[i]??'').toLowerCase()+'</strong>').join('')+'</p>'+board.targets.map(t=>'<div class="answerline">'+state.routes[t].join(' → ')+'</div>').join('')+'</details>'+
+ '<details id="routes"><summary>My routes · '+best+' moves possible</summary><p>'+board.story.split('~').map((s,i)=>s+'<strong>'+(board.targets[i]??'').toLowerCase()+'</strong>').join('')+'</p>'+board.targets.map(routeSummary).join('')+'</details>'+
  '<div class="split"><button class="key primary" id="card">Share card</button><button class="key" id="copy">Copy score</button></div><small id="copied" role="status"></small><button class="key big" id="more">More puzzles</button><button id="replay">Replay in practice</button>')
  drawFriends()
  $('card').onclick=()=>shareCard(score)

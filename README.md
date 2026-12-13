@@ -12,9 +12,9 @@ First visit? Play a guided practice story or skip straight to today. Reopen the 
 
 Start with the three-letter word in the lift. Steal one letter from the lit floor. Tap a gap or drag the letter into the lift. The remaining floor word and the new lift word must both be valid. Every floor changes the lift word. Your six-letter result must fill one blank in today's story. Find three different endings.
 
-- Tap a completed floor to rewind there. Lobby starts a new route. You keep solved answers.
+- After each rooftop word, the lift returns to the highest floor with a path to a missing answer. Tap a completed floor to rewind further or Restart to begin that route again. Both keep solved answers.
 - Type a letter and press 1–6 to select an insertion gap from left to right. Arrow keys and Enter also work for the gaps. Backspace undoes.
-- Hint suggests a letter, a placement or where to branch. Successful transfers count as moves. Undo is free but does not erase the original move.
+- Read the gold clue under the lift. “A rock → a sound quality (4)” asks you to change STONE to TONE. Add the S to the lift. Tap any blank or Hints to choose a target. A definition, letter or exact gap costs one hint each. Reading a floor clue and switching targets are free. Successful transfers count as moves. Undo is free but does not erase the original move.
 - Save a spoiler-free score image or copy a text result. The results card calculates the fewest possible transfers across all three routes. Try matching that score without hints.
 - The daily menu opens three separate practice puzzles. You can also replay a completed puzzle from its results screen without altering your score.
 
@@ -22,11 +22,11 @@ Start with the three-letter word in the lift. Steal one letter from the lit floo
 
 The daily number starts on December 11, 2026. Each device selects the same puzzle for a given local calendar date and changes it at midnight. A deterministic generator assembles 625 distinct boards and prompts from 62 answer sets and hand-edited clue fragments. Each of the first 62 puzzles uses a different answer set. Later the answer sets recur with different floors and wording. After 625 days the schedule cycles. No scheduled publishing job or external text service is needed. Practice uses separate answers. Daily and practice progress are stored on this device. File and HTTP previews have separate storage.
 
-Each family in puzzles.js has a starting word, three targets, a story and sets of floor words. The vocabulary is curated and may omit valid words. The solver enumerates every legal removal and insertion. The minimum score accounts for shared prefixes when rewinding. Repeating a hint on the same path costs nothing.
+Each family in puzzles.js has a starting word, three targets, a story, three definitions and sets of floor words. The meanings in clues.js turn each winning floor transfer into a riddle. The vocabulary is curated and may omit valid words. The solver enumerates every legal removal and insertion. The minimum score accounts for shared prefixes when rewinding. Repeating a hint on the same path costs nothing.
 
 ## Tests
 
-Run `node --test test.cjs` for the complete schedule. It checks solvability, distinct boards and prompts, separation from practice, legal transfers, scoring and calendar changes. For the touch and keyboard scenarios, start the local server, make Playwright and its Chromium browser available, then run `node tests/browser.cjs`. Run `node tests/finish.cjs` for the animation, spoiler-free score text, PNG download, next puzzle countdown and streak after midnight. The test uses a disposable browser and a simulated clock. It also checks damaged save recovery and that replay leaves the daily score intact.
+Run `node --test test.cjs` for the complete schedule. It checks solvability, distinct boards and prompts, separation from practice, legal transfers, scoring and calendar changes. Run `node tests/clues.cjs` against the local server to check hint costs, automatic resets, old saves and the solved recap. For the touch and keyboard scenarios, start the local server, make Playwright and its Chromium browser available, then run `node tests/browser.cjs`. Run `node tests/finish.cjs` for the animation, spoiler-free score text, PNG download, next puzzle countdown and streak after midnight. The test uses a disposable browser and a simulated clock. It also checks damaged save recovery and that replay leaves the daily score intact.
 
 ## Optional accounts
 

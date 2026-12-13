@@ -18,7 +18,7 @@ async function main(){
    const game=boardForDay(day),paths=solve(game)
    assert.equal(await p.locator('#rack').innerText().then(t=>t.replace(/\s/g,'')),game.start)
    for(const [i,target] of game.targets.entries()){
-    if(i)await tap('[data-n="0"] .plaque')
+    if(i&&await p.locator('#reset').isEnabled())await tap('#reset')
     for(const step of paths.find(r=>r[2].next===target)){
      await tap('[data-idx="'+step.index+'"]')
      await tap('[data-gap="'+step.gap+'"]')

@@ -78,3 +78,35 @@ test('Opening two months have distinct answer sets. Every family gets a turn.',(
   assert.ok(b.floors.every(w=>w.length>=4&&w.length<=5),b.floors.join(' '))
  }
 })
+
+const {floorMeanings,nextRoute}=require('./clues.js')
+test('Every answer has a definition and every winning transfer has two floor meanings',()=>{
+ for(const b of [...dailyDeck(),...practiceBoards]){
+  assert.equal(b.definitions.length,3)
+  for(const [i,d] of b.definitions.entries()){
+   assert.ok(d.length>5)
+   assert.ok(!d.toUpperCase().split(/\W+/).includes(b.targets[i]),d)
+  }
+  for(const p of solve(b))for(const [n,s] of p.entries()){
+   assert.ok(floorMeanings[b.floors[n]],b.floors[n])
+   assert.ok(floorMeanings[s.rest],s.rest)
+  }
+ }
+})
+test('Automatic returns keep the longest usable prefix for every solve order',()=>{
+ const depths=new Set()
+ for(const b of [...dailyDeck(),...practiceBoards]){
+  const routes=solve(b)
+  for(const p of routes)for(const solved of [[p[2].next],...b.targets.filter(t=>t!==p[2].next).map(t=>[p[2].next,t])]){
+   const {depth,path}=nextRoute(routes,p,solved)
+   depths.add(depth)
+   assert.ok(!solved.includes(path[2].next))
+   const options=routes.filter(r=>!solved.includes(r[2].next))
+   assert.ok(options.every(r=>r.findIndex((s,i)=>s.next!==p[i].next)<=depth))
+   assert.deepEqual(path.slice(0,depth).map(s=>s.next),p.slice(0,depth).map(s=>s.next))
+   assert.ok(path[depth].ok)
+  }
+  assert.equal(nextRoute(routes,[],b.targets),null)
+ }
+ assert.deepEqual(depths,new Set([0,1,2]))
+})

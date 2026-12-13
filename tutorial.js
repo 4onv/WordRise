@@ -2,7 +2,7 @@
 let training=false,returnBoard=null
 const lesson={
  start:'ATE',floors:['CART','GOLD','CARDS'],
- story:'Dad ~ cheese. I washed the ~ and scrubbed the grill ~.',
+ story:'Dad ~ cheese over the grill. I washed the ~ and scrubbed the ~.',
  targets:['GRATED','GRATER','GRATES'],
  dictionary:new Set('CAT RATE OLD GRATE CARS GRATED CADS GRATER CARD GRATES'.split(' '))
 }
@@ -13,7 +13,7 @@ function friends(){
 function drawFriends(){content.querySelectorAll('.friends canvas').forEach(resident)}
 function welcome(){
  show('WordRise',friends()+
- '<p>One story. Three missing words.</p><p>Take one letter from each floor to grow the word in the lift. Keep both words real.</p>'+
+ '<p>One story. Three missing words.</p><p>Use the clue to decide which letter to take from each floor. Grow the lift word and leave a real word behind.</p>'+
  '<button class="key primary big" id="learn">Play tutorial</button><button class="plain" id="skip">Skip to today’s puzzle</button>')
  drawFriends()
  const mark=$('logo').cloneNode(true)
@@ -43,21 +43,15 @@ $('exitLesson').onclick=leaveLesson
 function coach(){
  const n=current(),count=state.solved.length
  const next=[
-  [2,0,'Take R from CART on 1F. That leaves CAT.','Tap the gold R before ATE to make RATE.'],
-  [0,0,'Two real words! Now take G from GOLD.','Put G before RATE. GOLD becomes OLD.'],
-  [3,5,'Take D from CARDS to finish the first word.','Add D after GRATE to make GRATED.'],
-  [2,5,'Your first answer stayed! Take R from CARDS.','Add R at the end to make GRATER.'],
-  [4,5,'Last blank. Take S from CARDS.','Add S at the end to make GRATES.']
+  [2,0,'A wheeled carrier → a purring pet (3). Take R from CART to leave CAT.','Tap the gold R before ATE to make RATE.'],
+  [0,0,'A precious metal → aged (3). Take G from GOLD to leave OLD.','Put G before RATE. GOLD becomes OLD.'],
+  [3,5,'A deck of 52 → vehicles (4). Take D from CARDS to leave CARS.','Add D after GRATE to make GRATED.'],
+  [2,5,'GRATED fits! Back on 3F with GRATE. Take R from CARDS.','Add R at the end to make GRATER.'],
+  [4,5,'GRATER fits! One last trip from 3F. Take S from CARDS.','Add S at the end to make GRATES.']
  ]
- if(n===3){
-  tip=null
-  if(finished()){
-   notes='Three words found! You’re ready for the daily.'
-   $('exitLesson').textContent='Finish tutorial'
-  }else{
-   document.querySelector('[data-n="2"] .plaque').classList.add('clued')
-   notes=state.trip[2].next+' fits! Tap 3F to rewind and try a new ending.'
-  }
+ if(finished()){
+  tip=null;notes='Three words found! You’re ready for the daily.'
+  $('exitLesson').textContent='Finish tutorial'
   return
  }
  const [index,gap,take,place]=next[n===2?2+count:n]
@@ -69,7 +63,7 @@ function lessonError(){
  $('message').textContent='Try again. '+notes
 }
 function graduation(){
- show('Ready to rise!',friends()+'<p>Five moves, three answers. You can rewind any floor for free. Some stories need a different route from the very first floor.</p><p>Finish all three blanks each day to build a streak.</p><button class="key primary big" id="daily">'+(returnBoard===null?'Play today’s puzzle':'Back to puzzle')+'</button>')
+ show('Ready to rise!',friends()+'<p>Five moves, three answers. The lift goes back automatically and keeps letters you can use again. Tap a blank for a definition or a stronger hint.</p><p>Finish all three blanks each day to build a streak.</p><button class="key primary big" id="daily">'+(returnBoard===null?'Play today’s puzzle':'Back to puzzle')+'</button>')
  drawFriends()
  $('daily').onclick=leaveLesson
  modal.onclose=()=>{

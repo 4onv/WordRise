@@ -230,3 +230,50 @@ main[inert]>:not(#loadingGame){display:none}
 #replay{min-height:38px}
 #modalTitle{font-size:clamp(30px,8.65vw,42px)}
 @media(max-height:700px){.resultScene .friends{padding-top:5px;max-width:200px}#content .countdown{margin:6px auto}.resultHead{font-size:14px}}
+
+/* Numbered story blanks and the two halves of a transfer clue. */
+button.blank{font-size:.92em;line-height:1.2;border-radius:6px 6px 0 0;vertical-align:baseline;color:#834127;background:#f9e8cb;padding:1px 0 2px}
+button.blank b{font-size:.84em}
+button.blank.focus{background:#ffdb78;border-color:#84431e;color:#4c321a}
+button.blank:hover{background:#ffe8a2}
+#message{flex-direction:column;gap:2px;min-height:54px;padding:7px 15px;line-height:1.25}
+#message strong{color:#ffdb82;font-weight:1000}
+#message strong+span{font-size:.92em}
+#message:has(strong){box-shadow:0 3px #19162e}
+.tabs{display:flex;gap:6px}
+.slot{flex:1;font-size:14px;border:2px solid var(--ink);border-radius:8px;min-height:40px;background:#fff6db;box-shadow:0 2px var(--ink)}
+.slot:disabled{font-size:12px;color:#16655d;border-color:#508576;box-shadow:none;background:#d2ecdb;cursor:default}
+.slot[aria-pressed=true]{background:var(--gold)}
+.context{line-height:1.55}
+.context mark{color:#6e4022;background:#ffdc83;padding:0 5px;border-radius:4px}
+.riddle{border:2px solid #d5b693;border-radius:10px;padding:10px 12px;background:#fffdf5;margin:10px 0;text-align:left}
+.riddle>b{display:block;color:#146356;font-size:14px;margin-bottom:4px}
+.riddle #define{display:flex;align-items:center;justify-content:space-between;width:100%;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.riddle #define b{font-size:13px}
+#content .riddle small{margin:4px 0}
+#content .left{margin:3px 0 14px;font-size:13px}
+#stepHelp{margin-top:1px;padding:6px 0}
+@media(max-width:680px),(max-height:760px){
+ #message{margin:12px 0;min-height:48px;padding:6px 10px}
+ .slot:disabled{font-size:10px}
+}
+@media(max-width:680px) and (max-height:740px){
+ #message{margin:8px 0 10px;font-size:13px;min-height:45px}
+}
+@media(max-width:360px){.actions .key{font-size:14px;gap:3px;padding-inline:2px}.actions i svg{width:18px}.slot{font-size:13px}}
+
+button.blank{min-height:26px}
+@media(min-width:681px) and (max-height:820px){
+ :root{--floor:clamp(56px,9.1vh,74px);--tile:clamp(38px,6.1vh,50px)}
+ body{padding-block:14px 8px}
+ .story{margin-top:13px;padding-block:8px 12px;line-height:1.56}
+ #building{margin-top:33px}
+ #message{margin:11px auto 12px}
+ .profile{margin-top:13px}
+}
+@media(max-width:680px) and (max-height:660px){
+ :root{--floor:clamp(49px,8.35svh,55px)}
+ body{padding-block:10px 4px}
+ .story{margin-top:6px}
+ .profile{margin-top:9px}
+}

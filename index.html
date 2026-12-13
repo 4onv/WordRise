@@ -10,7 +10,7 @@
 <title>WordRise · Daily word puzzle</title>
 <link rel="icon" href="assets/mark.svg">
 <link rel="preload" href="assets/jersey.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <canvas id="city" aria-hidden="true"></canvas>
@@ -40,19 +40,20 @@
 <div class="instructions" role="status" aria-live="polite" id="message"></div>
 <div class="actions">
 <button class="key" id="undo"><i data-icon="undo"></i>Undo</button>
-<button class="key" id="hint"><i data-icon="hint"></i>Hint</button>
-<button class="key" id="reset"><i data-icon="reset"></i>Lobby</button>
+<button class="key" id="hint"><i data-icon="hint"></i>Hints</button>
+<button class="key" id="reset"><i data-icon="reset"></i>Restart</button>
 <button class="key gone" id="exitLesson">Skip tutorial</button>
 </div>
 <button class="profile" id="account">Streak &amp; sign in</button>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="inner"><button id="close" aria-label="Close"><i data-icon="close"></i></button><h2 id="modalTitle"></h2><div id="content"></div></div></dialog>
-<script src="art.js?v=4"></script>
-<script src="puzzles.js?v=4"></script>
-<script src="tutorial.js?v=4"></script>
+<script src="art.js?v=6"></script>
+<script src="puzzles.js?v=6"></script>
+<script src="clues.js?v=6"></script>
+<script src="tutorial.js?v=6"></script>
 <script src="config.js?v=5"></script>
 <script src="auth.js?v=5"></script><script src="account.js?v=5"></script>
-<script src="finish.js?v=4"></script>
-<script src="play.js?v=4"></script>
+<script src="finish.js?v=6"></script>
+<script src="play.js?v=6"></script>
 </body>
 </html>
