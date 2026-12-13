@@ -108,11 +108,12 @@ function paint(){
   return '<div class="floor '+(active?'active':past?'past':'waiting')+'" data-n="'+n+'">'+
   (rewind?'<button class="plaque" title="Return to floor '+(n+1)+'" aria-label="'+(n+1)+'F, return to this floor">'+icon('back'):'<span class="plaque">')+
   (n+1)+'F'+(rewind?'</button>':'</span>')+
-  '<div class="word">'+tiles+'</div><div class="window"><canvas width="15" height="14" aria-hidden="true"></canvas></div></div>'
+  '<div class="word">'+tiles+'</div><button class="window" aria-label="'+['Rabbit','Bear','Cat'][n]+' at window '+(n+1)+'"><canvas width="15" height="14" aria-hidden="true"></canvas></button></div>'
  }).join('')
  document.querySelectorAll('.floor').forEach(el=>{
   const n=Number(el.dataset.n)
   resident(el.querySelector('canvas'),n)
+  el.querySelector('.window').onclick=e=>{e.stopPropagation();tower.visit(n)}
   if(n<current()&&!finished())el.onclick=()=>rewind(n)
  })
  $('dots').innerHTML=board.targets.map(t=>'<span class="'+(state.solved.includes(t)?'lit':'')+'"></span>').join('')
@@ -215,7 +216,7 @@ function play(j){
   }
   if(returning)$('rack').animate([{transform:'translateY(-15px)',opacity:.3},{transform:'translateY(0)',opacity:1}],{duration:320})
   document.querySelector('.signal i').animate([{transform:'translateY(5px)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:350})
-  document.querySelector('.active .word')?.animate([{filter:'brightness(1.55)'},{filter:'none'}],{duration:340})
+  tower.arrive(found?board.targets.indexOf(step.next):-1)
  }
  if(finished()){
   const ride=state
@@ -329,6 +330,7 @@ function results(){
  '<details id="routes"><summary>My routes · '+best+' moves possible</summary><p>'+board.story.split('~').map((s,i)=>s+'<strong>'+(board.targets[i]??'').toLowerCase()+'</strong>').join('')+'</p>'+board.targets.map(routeSummary).join('')+'</details>'+
  '<div class="split"><button class="key primary" id="card">Share card</button><button class="key" id="copy">Copy score</button></div><small id="copied" role="status"></small><button class="key big" id="more">More puzzles</button><button id="replay">Replay in practice</button>')
  drawFriends()
+ if(state.moves===best&&state.hints===0)tower.crown()
  $('card').onclick=()=>shareCard(score)
  $('replay').onclick=()=>{
    // Keep the daily result intact even if the player replays it.

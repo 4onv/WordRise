@@ -52,18 +52,38 @@ function skyline(){
  const c=$('city'),unit=Math.max(2,Math.round(innerWidth/510))
  let w=c.width=Math.ceil(innerWidth/unit),h=c.height=Math.ceil(innerHeight/unit)
  const p=painter(c),rng=dice(116)
+ const darkSky=document.body.classList.contains('midnight')
+ const clouds=$('clouds')
+ clouds.width=w;clouds.height=h
+ const drawCloud=painter(clouds)
+ if(darkSky){
+  const stars=dice(9931)
+  for(let n=0;n<w*.53;n++){
+   const x=stars(w),y=stars(Math.ceil(h*.59)),t=stars(9)
+   if(t===0){p(x-1,y,3,1,'#b9bbff');p(x,y-1,1,3,'#b9bbff')}
+   p(x,y,1,1,t<4?'#fff7be':'#8b92d7')
+  }
+  // Draw the moon in offset pixel rows, in the margin even on phones.
+  const mobile=innerWidth<=680,r=mobile?7:13
+  const mx=mobile?12:w*.78,my=mobile?(innerHeight<=740?38:48):h*.20
+  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
+   const d=x*x+y*y
+   if(d>r*r||(x-r*.49)**2+(y+r*.32)**2<(r*.91)**2)continue
+   p(mx+x,my+y,1,1,d>(r-1.5)**2?'#ffd08a':'#fff6c2')
+  }
+ }
  const cloud=(x,y,s)=>{
   const pieces=[[0,0,47,2],[5,-3,35,4],[8,-6,8,5],[14,-9,15,9],[17,-12,9,6],[27,-5,8,5],[38,-2,5,3],[-5,1,7,1],[49,1,4,1]]
-  for(let [a,b,d,e] of pieces)p(x+a*s,y+b*s,d*s,e*s,'#fffcf1')
-  for(let [a,b,d,e] of [[0,1,47,1],[4,2,37,1],[6,-1,4,1],[22,0,15,1],[26,-1,6,1],[29,-3,2,2]])p(x+a*s,y+b*s,d*s,e*s,'#d9f1fb')
+  for(let [a,b,d,e] of pieces)drawCloud(x+a*s,y+b*s,d*s,e*s,darkSky?'#716ba9':'#fffcf1')
+  for(let [a,b,d,e] of [[0,1,47,1],[4,2,37,1],[6,-1,4,1],[22,0,15,1],[26,-1,6,1],[29,-3,2,2]])drawCloud(x+a*s,y+b*s,d*s,e*s,darkSky?'#534f86':'#d9f1fb')
  }
  cloud(-8,h*.27,1.85);cloud(w*.22,h*.16,.94);cloud(w*.75,h*.25,1.65);cloud(w-39,h*.14,.84)
  cloud(w*.09,h*.52,1.2);cloud(w-47,h*.49,1.85);cloud(-22,h*.68,2.6);cloud(w*.65,h*.64,1.1)
- for(let [x,y] of [[.14,.32],[.162,.30],[.19,.33],[.815,.405],[.845,.375]]){
-  p(x*w,y*h,1,1,'#54659a');p(x*w+1,y*h+1,2,1,'#54659a');p(x*w+3,y*h,1,1,'#54659a')
- }
  // Stepped silhouettes and little lit windows, with atmospheric perspective.
- const layers=[
+ const layers=darkSky?[
+ ['#505290','#625eaa','#9e83c8','#555290','#ffcbac'],
+ ['#333564','#494584','#8f70ae','#393966','#ffc878'],
+ ['#23244e','#323368','#685589','#292853','#ffdf88']]:[
  ['#aab8e2','#bac9ed','#c7d9f6','#a3b4e2','#cfcef1'],
  ['#858ec9','#9cabe0','#bdd0eb','#8191cd','#ffe2bc'],
  ['#64679e','#7b82bc','#a4abe0','#60639b','#ffe2ac']]
@@ -79,7 +99,7 @@ function skyline(){
    let style=rng(3)
    for(let k=x+3;k<x+bw-3;k+=4)for(let j=y+4;j<h;j+=style===2?6:5){
     if(style===1&&k===x+7)continue
-    p(k,j,2,style===0?2:3,rng(6)===1?light:rng(2)?dark:rim)
+    p(k,j,2,style===0?2:3,rng(6)===1?light:rng(2)?dark:darkSky&&k%3===1?light:rim)
    }
    x+=bw-1
   }
@@ -89,14 +109,14 @@ function skyline(){
    for(let i=0;i<22;i++){
     let dx=rng(size*2)-size,dy=rng(7)+Math.floor(dx*dx/(size*1.6))
     let a=x+dx,b=y+dy
-    p(a,b+3,11,h-b,'#354764');p(a+1,b+1,8,4,'#354764')
-    p(a+1,b+3,9,6,'#387678');p(a+2,b+2,6,3,'#52a17f');p(a+3,b+2,3,1,'#81c285')
-    p(a+5,b+5,2,1,'#56aa82')
+    p(a,b+3,11,h-b,darkSky?'#242546':'#354764');p(a+1,b+1,8,4,darkSky?'#242546':'#354764')
+    p(a+1,b+3,9,6,darkSky?'#1c405a':'#387678');p(a+2,b+2,6,3,darkSky?'#285975':'#52a17f');p(a+3,b+2,3,1,darkSky?'#5480a4':'#81c285')
+    p(a+5,b+5,2,1,darkSky?'#36718a':'#56aa82')
    }
  }
  for(const side of [0,1]){
   const rw=Math.floor(w*.14),x=side?w-rw:0,y=h-Math.round(h*(side?.14:.10))
-  p(x,y,rw,h,'#414573');p(x,y+2,rw,2,'#7977af')
+  p(x,y,rw,h,darkSky?'#23234e':'#414573');p(x,y+2,rw,2,'#7977af')
   for(let i=x+5;i<x+rw-6;i+=9){p(i,y+7,6,13,'#28294d');p(i+1,y+8,4,7,'#ffbf86');p(i+1,y+10,4,1,'#a46871')}
   for(let j=0;j<4;j++)tree(side?w-3-j*14:j*14-7,y-15+j*7,14)
  }
